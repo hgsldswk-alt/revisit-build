@@ -1,0 +1,165 @@
+name: Revisit
+options:
+  deploymentTarget:
+    iOS: '17.0'
+  developmentLanguage: en
+  knownRegions: [en, zh-Hans, zh-Hant, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.revisit
+    APP_STORE_ID: __APP_STORE_ID__
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    SWIFT_VERSION: '5.0'
+    CODE_SIGN_STYLE: Automatic
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+targets:
+  Revisit:
+    type: application
+    platform: iOS
+    sources: [Revisit, Shared]
+    dependencies:
+      - target: RevisitWidget
+        embed: true
+      - target: RevisitShare
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        TARGETED_DEVICE_FAMILY: '1'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: Revisit AppStore
+    entitlements:
+      path: Revisit/Revisit.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.revisit]
+    info:
+      path: Revisit/Info.plist
+      properties:
+        CFBundleDisplayName: Saved & Revisit
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Scan a QR code to save its link.
+        APP_STORE_ID: $(APP_STORE_ID)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.revisit
+            CFBundleURLSchemes: [revisit]
+  RevisitWidget:
+    type: app-extension
+    platform: iOS
+    sources: [RevisitWidget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        TARGETED_DEVICE_FAMILY: '1'
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: Revisit Widget AppStore
+    entitlements:
+      path: RevisitWidget/RevisitWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.revisit]
+    info:
+      path: RevisitWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Saved & Revisit
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  RevisitShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: RevisitShare
+        excludes: [SharedPage.js]
+      - path: RevisitShare/SharedPage.js
+        buildPhase: resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).share
+        TARGETED_DEVICE_FAMILY: '1'
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: Revisit Share AppStore
+    entitlements:
+      path: RevisitShare/RevisitShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.revisit]
+    info:
+      path: RevisitShare/Info.plist
+      properties:
+        CFBundleDisplayName: Saved & Revisit
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionJavaScriptPreprocessingFile: SharedPage
+            NSExtensionActivationRule:
+              NSExtensionActivationDictionaryVersion: 2
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsImageWithMaxCount: 40
+              NSExtensionActivationSupportsFileWithMaxCount: 40
+              NSExtensionActivationSupportsWebURLWithMaxCount: 40
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
+  RevisitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [RevisitTests]
+    dependencies:
+      - target: Revisit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+  RevisitUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [RevisitUITests]
+    dependencies:
+      - target: Revisit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Revisit
+schemes:
+  Revisit:
+    build:
+      targets:
+        Revisit: all
+        RevisitTests: [test]
+        RevisitUITests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: RevisitTests
+          parallelizable: false
+        - name: RevisitUITests
+          parallelizable: false
